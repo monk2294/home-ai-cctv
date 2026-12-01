@@ -28,8 +28,8 @@
 | #3 Login | `js/missing-rate-limiting` | Исправить глобальным limit; отдельный login limit сохраняется |
 | #4 Caddy forward_auth | `js/missing-rate-limiting` | Исправить тем же глобальным limit |
 | #5 PTZ timer | `js/resource-exhaustion` | GitHub dismissal: `PtzService.validate` ограничивает duration 100–5000 мс |
-| #6 MCP Bearer | `js/insufficient-password-hash` | GitHub dismissal: SHA-512 нормализует высокоэнтропийный token для timing-safe comparison, это не password hash |
-| #7 Session/Bearer tokens | `js/insufficient-password-hash` | GitHub dismissal: случайные 256-битные tokens не требуют Argon2 |
+| #6 MCP Bearer | `js/insufficient-password-hash` | Исправлено: высокоэнтропийный token сравнивается напрямую через `timingSafeEqual`, без быстрого password hash |
+| #7 Session/Bearer tokens | `js/insufficient-password-hash` | Bearer исправлен прямым `timingSafeEqual`; случайный session token хранится как SHA-512, Argon2 не требуется |
 | #8 Tapo password derivation | `js/insufficient-password-hash` | GitHub dismissal: это обязательный Digest derivation, не хранение пароля |
 
 ## Решения

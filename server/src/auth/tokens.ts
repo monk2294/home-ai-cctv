@@ -19,7 +19,7 @@ export function hashLegacyToken(token: string): string {
 
 /** Сравнивает Bearer-токен с ожидаемым за постоянное время (раздел 8.2). */
 export function tokensEqual(provided: string, expected: string): boolean {
-  const a = createHash('sha512').update(provided, 'utf8').digest();
-  const b = createHash('sha512').update(expected, 'utf8').digest();
-  return timingSafeEqual(a, b);
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  return a.length === b.length && timingSafeEqual(a, b);
 }

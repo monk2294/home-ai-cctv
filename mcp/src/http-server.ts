@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { PlatformClient } from './client.js';
 import { buildMcpServer } from './server.js';
@@ -26,8 +26,8 @@ function isAuthorized(request: IncomingMessage, token: string): boolean {
   if (!header.startsWith(prefix)) {
     return false;
   }
-  const provided = createHash('sha512').update(header.slice(prefix.length)).digest();
-  const expected = createHash('sha512').update(token).digest();
+  const provided = Buffer.from(header.slice(prefix.length), 'utf8');
+  const expected = Buffer.from(token, 'utf8');
   return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
