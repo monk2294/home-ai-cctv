@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { createDb, type DbHandle } from '../src/db/client.js';
 import { runMigrations } from '../src/db/migrate.js';
@@ -137,6 +137,19 @@ describe('EventService', () => {
     assert.equal(first.inserted, true);
     assert.equal(second.inserted, false);
     const list = events.list(cameraId, 10).filter((e) => e.occurred_at === '2026-11-21T12:01:00.000Z');
+    assert.equal(list.length, 1);
+  });
+
+  test('SHA-256 hash старого события предотвращает дубликат после обновления', () => {
+    const raw = motionRaw('false', '2026-11-21T12:05:00.000Z');
+    const legacyHash = createHash('sha256')
+      .update(JSON.stringify([cameraId, raw.topic, 'inactive', raw.utcTime, raw.messageId]))
+      .digest('hex');
+    events.insert(cameraId, 'motion', 'inactive', raw.utcTime!, new Date(Date.now() - 60_000).toISOString(), raw.topic, legacyHash);
+
+    const duplicate = events.handleRawEvent(cameraId, raw);
+    assert.equal(duplicate.inserted, false);
+    const list = events.list(cameraId, 100).filter((event) => event.occurred_at === raw.utcTime);
     assert.equal(list.length, 1);
   });
 

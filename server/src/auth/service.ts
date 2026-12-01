@@ -1,8 +1,8 @@
-import { eq, lt } from 'drizzle-orm';
+import { eq, inArray, lt } from 'drizzle-orm';
 import type { Db } from '../db/client.js';
 import { adminSessions, adminUsers } from '../db/schema.js';
 import { hashAdminPassword, verifyAdminPassword } from './passwords.js';
-import { hashToken, newSessionToken } from './tokens.js';
+import { hashLegacyToken, hashToken, newSessionToken } from './tokens.js';
 
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 export const SESSION_ABSOLUTE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -122,7 +122,13 @@ export class AuthService {
    * Возвращает null для истёкшей или отсутствующей сессии.
    */
   verifySession(token: string): SessionInfo | null {
-    const rows = this.db.select().from(adminSessions).where(eq(adminSessions.tokenHash, hashToken(token))).all();
+    const tokenHash = hashToken(token);
+    let rows = this.db.select().from(adminSessions).where(eq(adminSessions.tokenHash, tokenHash)).all();
+    let isLegacy = false;
+    if (rows.length === 0) {
+      rows = this.db.select().from(adminSessions).where(eq(adminSessions.tokenHash, hashLegacyToken(token))).all();
+      isLegacy = true;
+    }
     const session = rows[0];
     if (!session) {
       return null;
@@ -133,18 +139,19 @@ export class AuthService {
       return null;
     }
     const nextExpiryMs = Math.min(nowMs + SESSION_TTL_MS, Date.parse(session.absoluteExpiresAt));
-    if (nextExpiryMs > Date.parse(session.expiresAt)) {
+    const nextExpiry = new Date(nextExpiryMs).toISOString();
+    if (isLegacy || nextExpiryMs > Date.parse(session.expiresAt)) {
       this.db
         .update(adminSessions)
-        .set({ expiresAt: new Date(nextExpiryMs).toISOString() })
+        .set({ tokenHash, expiresAt: nextExpiry })
         .where(eq(adminSessions.tokenHash, session.tokenHash))
         .run();
     }
-    return { username: ADMIN_USERNAME, expiresAt: new Date(nextExpiryMs).toISOString() };
+    return { username: ADMIN_USERNAME, expiresAt: nextExpiry };
   }
 
   logout(token: string): void {
-    this.db.delete(adminSessions).where(eq(adminSessions.tokenHash, hashToken(token))).run();
+    this.db.delete(adminSessions).where(inArray(adminSessions.tokenHash, [hashToken(token), hashLegacyToken(token)])).run();
   }
 
   /** Удаляет истёкшие сессии. Вызывается периодически. */

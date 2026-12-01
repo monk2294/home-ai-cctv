@@ -42,7 +42,7 @@ Local IP-camera platform: Node.js 22 + Fastify + SQLite (Drizzle) server, React 
 
 - Node.js pinned in `.nvmrc` and Dockerfiles; all dependency versions exact (no ranges, no `latest` images). GitHub Actions use full commit SHAs. Compose selects local or GHCR images through `IMAGE_PREFIX` and `IMAGE_TAG`. Server production image pins `ffmpeg=7:5.1.9-0+deb12u1` (Debian bookworm) for the audio services.
 - Server is strict TypeScript, ESM (`"type": "module"`, NodeNext). RFC 3339 UTC timestamps (`Z`). Every API response carries `X-Request-ID`; error bodies match the OpenAPI `Error` schema.
-- Never log or return secrets: camera passwords, Bearer/session tokens, RTSP userinfo. Session tokens are stored as SHA-256; camera secrets as AES-256-GCM (key from `CAMERA_ENCRYPTION_KEY_FILE`).
+- Never log or return secrets: camera passwords, Bearer/session tokens, RTSP userinfo. Session tokens are stored as SHA-512; camera secrets as AES-256-GCM (key from `CAMERA_ENCRYPTION_KEY_FILE`).
 - ONVIF library is `onvif` (agsh/onvif, Promise API) — business logic depends only on `src/cameras/adapter.ts`; adapters are selected automatically by `src/cameras/adapter-registry.ts` (Tapo first, generic ONVIF second).
 - go2rtc stream names: `cam_<uuid-hex>` (per camera), `cam_<uuid-hex>_mjpeg` (AI transcoder, 1 consumer/camera), `probe_<random>` (temp, TTL 30 s). go2rtc config is writable — the streams API persists to `go2rtc.yaml` via PatchConfig. The runtime file carries camera credentials: mode 0600, gitignored; the repo keeps only `go2rtc.example.yaml`.
 - Camera-name uniqueness is checked in code (`toLowerCase`) — SQLite COLLATE NOCASE does not cover Cyrillic.

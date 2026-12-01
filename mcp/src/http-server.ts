@@ -26,8 +26,8 @@ function isAuthorized(request: IncomingMessage, token: string): boolean {
   if (!header.startsWith(prefix)) {
     return false;
   }
-  const provided = createHash('sha256').update(header.slice(prefix.length)).digest();
-  const expected = createHash('sha256').update(token).digest();
+  const provided = createHash('sha512').update(header.slice(prefix.length)).digest();
+  const expected = createHash('sha512').update(token).digest();
   return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
