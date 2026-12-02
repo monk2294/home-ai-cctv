@@ -7,14 +7,19 @@ export function newSessionToken(): string {
   return randomBytes(TOKEN_BYTES).toString('base64url');
 }
 
-/** SHA-256 hex от токена — единственное, что попадает в SQLite. */
+/** SHA-512 hex от токена — единственное, что попадает в SQLite для новых сессий. */
 export function hashToken(token: string): string {
+  return createHash('sha512').update(token, 'utf8').digest('hex');
+}
+
+/** SHA-256 нужен только для прозрачного обновления сессий, созданных до перехода на SHA-512. */
+export function hashLegacyToken(token: string): string {
   return createHash('sha256').update(token, 'utf8').digest('hex');
 }
 
 /** Сравнивает Bearer-токен с ожидаемым за постоянное время (раздел 8.2). */
 export function tokensEqual(provided: string, expected: string): boolean {
-  const a = createHash('sha256').update(provided, 'utf8').digest();
-  const b = createHash('sha256').update(expected, 'utf8').digest();
-  return timingSafeEqual(a, b);
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  return a.length === b.length && timingSafeEqual(a, b);
 }

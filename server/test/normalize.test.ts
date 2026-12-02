@@ -119,5 +119,6 @@ describe('dedupHash', () => {
     const c = dedupHash('cam1', 'topic', 'inactive', '2026-11-21T12:00:00Z', null);
     assert.equal(a, b);
     assert.notEqual(a, c);
+    assert.equal(a.length, 128);
   });
 });

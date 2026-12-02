@@ -7,7 +7,7 @@ export const adminUsers = sqliteTable('admin_users', {
   createdAt: text('created_at').notNull(),
 });
 
-/** Активные сессии администратора. Хранится SHA-256 от opaque token. */
+/** Активные сессии администратора. Хранится SHA-512 от opaque token. */
 export const adminSessions = sqliteTable('admin_sessions', {
   tokenHash: text('token_hash').primaryKey(),
   createdAt: text('created_at').notNull(),

@@ -20,8 +20,15 @@ export interface CameraEvent {
 /** Период keepalive-события при неизменном состоянии (см. isRepeatedState). */
 const STATE_KEEPALIVE_MS = 30_000;
 
-/** SHA-256 от канонической комбинации для дедупликации повторной доставки PullMessages. */
+/** SHA-512 от канонической комбинации для дедупликации повторной доставки PullMessages. */
 export function dedupHash(cameraId: string, topic: string, state: string, occurredAt: string, messageId: string | null): string {
+  return createHash('sha512')
+    .update(JSON.stringify([cameraId, topic, state, occurredAt, messageId]))
+    .digest('hex');
+}
+
+/** Сохраняет дедупликацию событий, записанных до перехода на SHA-512. */
+function legacyDedupHash(cameraId: string, topic: string, state: string, occurredAt: string, messageId: string | null): string {
   return createHash('sha256')
     .update(JSON.stringify([cameraId, topic, state, occurredAt, messageId]))
     .digest('hex');
@@ -53,6 +60,16 @@ export class EventService {
       }
     }
     if (this.isRepeatedState(cameraId, event.type, event.state, receivedAt)) {
+      return { inserted: false, event: null };
+    }
+    const legacyHash = legacyDedupHash(cameraId, raw.topic, event.state, occurredAt, raw.messageId);
+    const legacyDuplicate = this.db
+      .select({ id: cameraEvents.id })
+      .from(cameraEvents)
+      .where(eq(cameraEvents.dedupHash, legacyHash))
+      .limit(1)
+      .get();
+    if (legacyDuplicate) {
       return { inserted: false, event: null };
     }
     const hash = dedupHash(cameraId, raw.topic, event.state, occurredAt, raw.messageId);
