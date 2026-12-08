@@ -22,8 +22,8 @@ RUN npm ci --workspace mcp --include-workspace-root=false --omit=dev --no-audit 
 FROM node:22.23.5-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app/mcp
+# npm workspaces hoistит зависимости в корневой /app/node_modules; вложенного mcp/node_modules нет.
 COPY --from=deps /app/node_modules /app/node_modules
-COPY --from=deps /app/mcp/node_modules ./node_modules
 COPY --from=build /app/mcp/dist ./dist
 COPY mcp/package.json ./package.json
 USER node

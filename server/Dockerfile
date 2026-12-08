@@ -34,8 +34,8 @@ WORKDIR /app/server
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg=7:5.1.9-0+deb12u1 \
  && rm -rf /var/lib/apt/lists/*
+# npm workspaces hoistит зависимости в корневой /app/node_modules; вложенного server/node_modules нет.
 COPY --from=deps /app/node_modules /app/node_modules
-COPY --from=deps /app/server/node_modules ./node_modules
 COPY --from=build /app/server/dist ./dist
 COPY server/drizzle ./drizzle
 COPY server/scripts ./scripts
