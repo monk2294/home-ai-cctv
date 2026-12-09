@@ -23,7 +23,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: server
-          image: home-ai-cctv/server:0.3.0
+          image: home-ai-cctv/server:0.3.1
           imagePullPolicy: IfNotPresent
           env:
             - name: SERVER_HOST
@@ -257,7 +257,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: mcp
-          image: home-ai-cctv/mcp:0.3.0
+          image: home-ai-cctv/mcp:0.3.1
           imagePullPolicy: IfNotPresent
           env:
             - name: MCP_PORT
@@ -329,7 +329,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: web
-          image: home-ai-cctv/web:0.3.0
+          image: home-ai-cctv/web:0.3.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
